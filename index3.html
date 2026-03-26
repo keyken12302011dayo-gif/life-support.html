@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シニア生活サポート</title>
+<style>
+/* ===== リセット・基本 ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue:    #3b82f6;
+  --blue-d:  #1d4ed8;
+  --green:   #22c55e;
+  --green-d: #15803d;
+  --orange:  #f97316;
+  --red:     #ef4444;
+  --red-d:   #b91c1c;
+  --purple:  #a855f7;
+  --gray:    #6b7280;
+  --gray-l:  #f3f4f6;
+  --gray-b:  #e5e7eb;
+  --text:    #1f2937;
+  --white:   #ffffff;
+  --shadow:  0 2px 10px rgba(0,0,0,0.10);
+  --radius:  14px;
+  --fs-base: 20px;
+}
+
+body {
+  font-family: 'Hiragino Sans', 'Meiryo', 'Yu Gothic', sans-serif;
+  background: #eef2f7;
+  color: var(--text);
+  font-size: var(--fs-base);
+  min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ===== ヘッダー ===== */
+header {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  color: var(--white);
+  padding: 18px 20px 14px;
+  text-align: center;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 3px 12px rgba(0,0,0,.25);
+}
+header h1 { font-size: 26px; font-weight: 900; letter-spacing: .05em; }
+header p  { font-size: 15px; margin-top: 3px; opacity: .88; }
+
+/* ===== タブナビ ===== */
+nav {
+  display: flex;
+  background: var(--white);
+  border-bottom: 3px solid var(--gray-b);
+  position: sticky; top: 72px; z-index: 99;
+}
+.tab-btn {
+  flex: 1;
+  padding: 16px 6px;
+  border: none; background: none;
+  font-size: 16px; font-weight: bold; font-family: inherit;
+  color: var(--gray); cursor: pointer;
+  border-bottom: 4px solid transparent;
+  transition: .2s; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.tab-btn .tab-icon { font-size: 24px; }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); background: #eff6ff; }
+.tab-btn:hover:not(.active) { background: var(--gray-l); }
+
+/* ===== ページ ===== */
+.page { display: none; padding: 18px 16px 60px; max-width: 720px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ===== カード ===== */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 20px; font-weight: bold;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ===== バナー ===== */
+.banner {
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex; align-items: flex-start; gap: 14px;
+  font-size: 18px; font-weight: bold;
+  border: 2.5px solid;
+}
+.banner-warn  { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.banner-ok    { background: #d1fae5; border-color: #34d399; color: #065f46; }
+.banner-info  { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; }
+.banner-icon  { font-size: 34px; flex-shrink: 0; }
+
+/* ===== ボタン系 ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 13px 22px;
+  border: none; border-radius: 10px;
+  font-size: 18px; font-weight: bold; font-family: inherit;
+  cursor: pointer; transition: .15s; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(.96); }
+.btn-blue   { background: var(--blue);   color: var(--white); }
+.btn-blue:hover   { background: var(--blue-d); }
+.btn-green  { background: var(--green);  color: var(--white); }
+.btn-green:hover  { background: var(--green-d); }
+.btn-red    { background: var(--red);    color: var(--white); }
+.btn-red:hover    { background: var(--red-d); }
+.btn-orange { background: var(--orange); color: var(--white); }
+.btn-gray   { background: var(--gray-b); color: var(--text); }
+.btn-gray:hover   { background: #d1d5db; }
+.btn-outline {
+  background: none; border: 2.5px solid var(--blue); color: var(--blue);
+  border-radius: 10px; padding: 11px 20px;
+}
+.btn-outline:hover { background: #eff6ff; }
+.btn-full   { width: 100%; padding: 16px; font-size: 20px; border-radius: 12px; }
+.btn-sm     { padding: 8px 14px; font-size: 15px; border-radius: 8px; }
+.btn-icon   { padding: 10px 14px; font-size: 20px; border-radius: 10px; }
+
+/* ===== フォーム ===== */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block; font-size: 16px; font-weight: bold;
+  color: #4b5563; margin-bottom: 6px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 13px 15px;
+  border: 2.5px solid var(--gray-b); border-radius: 10px;
+  font-size: 19px; font-family: inherit; outline: none;
+  transition: border-color .2s; background: var(--white);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--blue);
+}
+.form-textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+
+/* ===== チェックボックスグループ ===== */
+.check-row {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;
+}
+.check-label {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  border: 2.5px solid var(--gray-b); border-radius: 10px;
+  cursor: pointer; font-size: 18px; user-select: none;
+  transition: .15s;
+}
+.check-label:has(input:checked) { border-color: var(--blue); background: #eff6ff; }
+.check-label input { width: 22px; height: 22px; cursor: pointer; accent-color: var(--blue); }
+
+/* ===== 進捗バー ===== */
+.prog-wrap { margin-top: 10px; }
+.prog-text { font-size: 16px; color: var(--gray); margin-bottom: 6px; }
+.prog-bar  { height: 14px; background: var(--gray-b); border-radius: 99px; overflow: hidden; }
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--green-d));
+  border-radius: 99px;
+  transition: width .4s ease;
+}
+
+/* ===== 今日の薬：時間帯ブロック ===== */
+.time-block { margin-bottom: 22px; }
+.time-head {
+  font-size: 22px; font-weight: 900;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 10px;
+  margin-bottom: 10px;
+}
+.time-head.morning { background: #fef3c7; color: #92400e; }
+.time-head.noon    { background: #d1fae5; color: #065f46; }
+.time-head.evening { background: #ffedd5; color: #9a3412; }
+.time-head.night   { background: #e0e7ff; color: #312e81; }
+
+.med-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 16px;
+  background: var(--gray-l); border-radius: 12px; margin-bottom: 8px;
+  transition: .2s;
+}
+.med-row.taken { background: #d1fae5; opacity: .75; }
+.med-row-name  { font-size: 20px; font-weight: bold; flex: 1; }
+.med-row.taken .med-row-name { text-decoration: line-through; color: var(--gray); }
+.med-row-note  { font-size: 14px; color: var(--gray); margin-top: 3px; }
+
+/* ===== 薬リスト ===== */
+.med-list-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 14px 16px;
+  background: var(--gray-l); border-radius: 12px; margin-bottom: 8px;
+}
+.med-list-info .name  { font-size: 19px; font-weight: bold; }
+.med-list-info .detail{ font-size: 14px; color: var(--gray); margin-top: 3px; }
+
+/* ===== 通院 ===== */
+.hosp-info { display: flex; flex-direction: column; gap: 10px; }
+.hosp-row  { display: flex; gap: 12px; align-items: baseline; }
+.hosp-lbl  { font-size: 15px; color: var(--gray); min-width: 80px; font-weight: bold; }
+.hosp-val  { font-size: 20px; font-weight: bold; }
+.badge {
+  display: inline-block; padding: 5px 16px; border-radius: 99px;
+  font-size: 16px; font-weight: bold; margin-top: 4px;
+}
+.badge-blue   { background: #dbeafe; color: #1e40af; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.badge-red    { background: #fee2e2; color: #991b1b; }
+.badge-green  { background: #d1fae5; color: #065f46; }
+
+/* ===== 持ち物チェック ===== */
+.template-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.tpl-btn {
+  padding: 10px 18px; border-radius: 99px;
+  border: 2.5px solid var(--gray-b); background: var(--white);
+  font-size: 17px; font-weight: bold; font-family: inherit;
+  cursor: pointer; transition: .15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.tpl-btn.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
+.tpl-btn:hover:not(.active) { border-color: var(--blue); color: var(--blue); }
+.tpl-btn-del {
+  background: none; border: none; cursor: pointer;
+  font-size: 14px; padding: 2px 4px; color: #9ca3af;
+  display: inline; margin-left: 2px;
+}
+.tpl-btn-del:hover { color: var(--red); }
+
+.check-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: 12px; margin-bottom: 8px;
+  background: var(--gray-l); cursor: pointer; transition: .15s;
+  user-select: none;
+}
+.check-item.checked { background: #d1fae5; }
+.check-item-box {
+  width: 30px; height: 30px; flex-shrink: 0;
+  border: 3px solid var(--gray-b); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; background: var(--white);
+  transition: .15s;
+}
+.check-item.checked .check-item-box { background: var(--green); border-color: var(--green); color: var(--white); }
+.check-item-text { font-size: 20px; flex: 1; }
+.check-item.checked .check-item-text { text-decoration: line-through; color: var(--gray); }
+.check-item-del { background: none; border: none; cursor: pointer; font-size: 20px; color: #d1d5db; padding: 4px; }
+.check-item-del:hover { color: var(--red); }
+
+.add-item-row {
+  display: flex; gap: 8px; margin-top: 12px;
+}
+.add-item-row .form-input { flex: 1; }
+
+/* ===== 手順メモ ===== */
+.step-viewer {
+  background: var(--white); border-radius: var(--radius);
+  padding: 24px 20px; margin-bottom: 16px;
+  box-shadow: var(--shadow); min-height: 200px;
+}
+.step-counter { font-size: 15px; color: var(--gray); margin-bottom: 10px; }
+.step-title   { font-size: 24px; font-weight: 900; margin-bottom: 16px; }
+.step-body    {
+  font-size: 20px; line-height: 1.8; white-space: pre-wrap;
+  background: var(--gray-l); border-radius: 10px; padding: 16px;
+  min-height: 100px;
+}
+/* 文字サイズ切替 */
+.fs-large  .step-body, .fs-large  .step-title { font-size: 28px; }
+.fs-large  .step-title { font-size: 30px; }
+.fs-small  .step-body  { font-size: 16px; }
+.fs-small  .step-title { font-size: 20px; }
+
+.step-nav {
+  display: flex; gap: 10px; justify-content: space-between; margin-bottom: 14px;
+}
+.step-nav .btn { flex: 1; font-size: 19px; }
+
+.step-list-item {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 14px 16px;
+  background: var(--gray-l); border-radius: 12px; margin-bottom: 8px;
+  cursor: pointer; transition: .15s;
+}
+.step-list-item:hover { background: #dbeafe; }
+.step-list-item.selected { background: #dbeafe; border: 2.5px solid var(--blue); }
+.step-list-name { font-size: 18px; font-weight: bold; flex: 1; }
+
+/* ===== 文字サイズ切替 ===== */
+.fs-switch { display: flex; gap: 8px; }
+.fs-switch .btn { min-width: 58px; }
+
+/* ===== トースト ===== */
+#toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  background: #1f2937; color: var(--white);
+  padding: 13px 28px; border-radius: 99px;
+  font-size: 17px; z-index: 9999;
+  opacity: 0; transition: opacity .3s;
+  white-space: nowrap; pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,.3);
+}
+
+/* ===== 空状態 ===== */
+.empty { text-align: center; color: #9ca3af; padding: 32px 10px; }
+.empty .big { font-size: 52px; margin-bottom: 10px; }
+.empty p    { font-size: 18px; }
+
+/* ===== セクション見出し ===== */
+.section-head {
+  font-size: 20px; font-weight: bold;
+  margin: 24px 0 12px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--text);
+}
+.divider { height: 1px; background: var(--gray-b); margin: 18px 0; }
+
+@media (max-width: 480px) {
+  header h1 { font-size: 22px; }
+  .btn { font-size: 16px; padding: 12px 18px; }
+  .tab-btn { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌸 シニア生活サポート</h1>
+  <p id="hdr-date"></p>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-page="med" onclick="switchTab(this)">
+    <span class="tab-icon">💊</span>薬・通院
+  </button>
+  <button class="tab-btn" data-page="check" onclick="switchTab(this)">
+    <span class="tab-icon">🧳</span>持ち物
+  </button>
+  <button class="tab-btn" data-page="step" onclick="switchTab(this)">
+    <span class="tab-icon">📖</span>手順メモ
+  </button>
+</nav>
+
+<!-- ========== 薬・通院 ========== -->
+<div id="page-med" class="page active">
+  <div id="hosp-alert"></div>
+
+  <!-- 進捗 -->
+  <div class="card">
+    <div class="card-title">📊 今日の服薬</div>
+    <div class="prog-wrap">
+      <div class="prog-text" id="prog-text">0 / 0 服薬済み</div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- 時間帯別 -->
+  <div id="schedule"></div>
+
+  <div class="divider"></div>
+
+  <!-- 次の通院 -->
+  <div class="card">
+    <div class="card-title">🏥 次の通院</div>
+    <div id="hosp-display"></div>
+  </div>
+
+  <!-- 薬追加フォーム -->
+  <div class="section-head">➕ 薬を登録</div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">薬の名前</label>
+      <input class="form-input" id="med-name" placeholder="例：ロキソニン">
+    </div>
+    <div class="form-group">
+      <label class="form-label">飲む時間帯（複数選択可）</label>
+      <div class="check-row">
+        <label class="check-label"><input type="checkbox" value="morning"><span>🌅 朝</span></label>
+        <label class="check-label"><input type="checkbox" value="noon"><span>☀️ 昼</span></label>
+        <label class="check-label"><input type="checkbox" value="evening"><span>🌇 夕</span></label>
+        <label class="check-label"><input type="checkbox" value="night"><span>🌙 夜</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ（任意）</label>
+      <input class="form-input" id="med-note" placeholder="例：食後に飲む">
+    </div>
+    <button class="btn btn-blue btn-full" onclick="addMed()">💊 薬を追加する</button>
+  </div>
+
+  <!-- 登録済み薬 -->
+  <div class="section-head">📋 登録済みの薬</div>
+  <div id="med-list"></div>
+
+  <!-- 通院登録フォーム -->
+  <div class="section-head">➕ 通院日を登録</div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">病院名</label>
+      <input class="form-input" id="hosp-name" placeholder="例：田中内科クリニック">
+    </div>
+    <div class="form-group">
+      <label class="form-label">通院日</label>
+      <input class="form-input form-input-date" type="date" id="hosp-date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ（任意）</label>
+      <input class="form-input" id="hosp-memo" placeholder="例：血圧測定・内科">
+    </div>
+    <button class="btn btn-blue btn-full" onclick="addHospital()">🏥 通院日を追加する</button>
+  </div>
+
+  <!-- 通院一覧 -->
+  <div class="section-head">📅 通院予定一覧</div>
+  <div id="hosp-list"></div>
+</div>
+
+<!-- ========== 持ち物チェック ========== -->
+<div id="page-check" class="page">
+  <div id="check-ok-banner"></div>
+
+  <div class="card">
+    <div class="card-title">🧳 テンプレートを選ぶ</div>
+    <div class="template-tabs" id="tpl-tabs"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <input class="form-input" id="new-tpl-name" placeholder="新しいリスト名" style="flex:1">
+      <button class="btn btn-blue" onclick="addTemplate()">＋ 作成</button>
+    </div>
+  </div>
+
+  <div class="card" id="check-card">
+    <div class="card-title" id="check-title">📋 持ち物リスト</div>
+    <div id="check-items"></div>
+    <div class="add-item-row">
+      <input class="form-input" id="new-item-input" placeholder="アイテムを入力">
+      <button class="btn btn-blue" onclick="addCheckItem()">追加</button>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;">
+      <button class="btn btn-gray btn-full btn-sm" onclick="resetChecks()">チェックを全部外す</button>
+      <button class="btn btn-red btn-sm" onclick="deleteCurrentTemplate()" title="このリストを削除">🗑️ 削除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 手順メモ ========== -->
+<div id="page-step" class="page">
+
+  <!-- ビューワー -->
+  <div class="card" style="padding:14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <div class="card-title" style="margin:0;">📖 手順を見る</div>
+      <div class="fs-switch">
+        <button class="btn btn-gray btn-sm" onclick="setFs('small')">小</button>
+        <button class="btn btn-gray btn-sm" onclick="setFs('medium')">中</button>
+        <button class="btn btn-blue btn-sm" onclick="setFs('large')">大</button>
+      </div>
+    </div>
+    <div id="step-viewer" class="step-viewer">
+      <div class="empty"><div class="big">📖</div><p>手順メモが<br>登録されていません</p></div>
+    </div>
+    <div class="step-nav" id="step-nav" style="display:none;">
+      <button class="btn btn-gray" onclick="stepMove(-1)">◀ 前へ</button>
+      <button class="btn btn-orange" onclick="speakStep()">🔊 読む</button>
+      <button class="btn btn-blue"  onclick="stepMove(1)">次へ ▶</button>
+    </div>
+  </div>
+
+  <!-- 手順メモ一覧 -->
+  <div class="section-head">📋 登録済みの手順</div>
+  <div id="step-list"></div>
+
+  <!-- 新規追加フォーム -->
+  <div class="section-head">➕ 手順を登録する</div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">手順のタイトル</label>
+      <input class="form-input" id="step-title-input" placeholder="例：病院の受付手順">
+    </div>
+    <div class="form-group">
+      <label class="form-label">手順の内容（改行でステップ区切り）</label>
+      <textarea class="form-textarea" id="step-body-input" rows="8"
+        placeholder="例：&#10;① 受付窓口に行く&#10;② 診察券と保険証を出す&#10;③ 番号札を受け取って待合室で待つ"></textarea>
+    </div>
+    <button class="btn btn-blue btn-full" onclick="addStep()">📖 手順を登録する</button>
+  </div>
+</div>
+
+<!-- トースト -->
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ===========================
+   ユーティリティ
+=========================== */
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(s){
+  if(!s) return '';
+  const d=new Date(s+'T00:00:00');
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）`;
+}
+function daysUntil(s){
+  return Math.round((new Date(s+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);
+}
+function load(k,def){ try{ return JSON.parse(localStorage.getItem(k)??'null')??def; }catch{ return def; } }
+function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+
+let toastTm;
+function toast(msg){
+  const el=$('toast'); el.textContent=msg; el.style.opacity='1';
+  clearTimeout(toastTm); toastTm=setTimeout(()=>el.style.opacity='0',2400);
+}
+
+/* ===========================
+   タブ切り替え
+=========================== */
+function switchTab(btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  $('page-'+btn.dataset.page).classList.add('active');
+  renderAll();
+}
+
+/* ===========================
+   ヘッダー日付
+=========================== */
+function renderHeader(){
+  $('hdr-date').textContent = fmtDate(today());
+}
+
+/* ===========================
+   薬データ
+=========================== */
+const TIME_ORDER=['morning','noon','evening','night'];
+const TIME_META={
+  morning:{label:'朝',icon:'🌅',cls:'morning'},
+  noon:   {label:'昼',icon:'☀️',cls:'noon'},
+  evening:{label:'夕',icon:'🌇',cls:'evening'},
+  night:  {label:'夜',icon:'🌙',cls:'night'},
+};
+
+function getMeds(){  return load('meds',[]); }
+function getTaken(){ return load('taken',{}); }
+
+function addMed(){
+  const name=$('med-name').value.trim();
+  const note=$('med-note').value.trim();
+  const times=[...document.querySelectorAll('#page-med .check-row input:checked')].map(c=>c.value);
+  if(!name){ toast('薬の名前を入力してください'); return; }
+  if(!times.length){ toast('時間帯を選んでください'); return; }
+  const meds=getMeds();
+  meds.push({id:Date.now()+'',name,times,note});
+  save('meds',meds);
+  $('med-name').value=''; $('med-note').value='';
+  document.querySelectorAll('#page-med .check-row input').forEach(c=>c.checked=false);
+  renderMed(); toast('薬を追加しました ✅');
+}
+
+function deleteMed(id){
+  if(!confirm('この薬を削除しますか？')) return;
+  save('meds', getMeds().filter(m=>m.id!==id));
+  renderMed();
+}
+
+function takeMed(key){
+  const t=getTaken(), d=today();
+  if(!t[d]) t[d]={};
+  t[d][key]=true;
+  save('taken',t);
+  renderMed();
+}
+
+function renderSchedule(){
+  const meds=getMeds(), taken=getTaken(), d=today();
+  const todayTaken=taken[d]||{};
+  let html=''; let total=0,done=0;
+
+  TIME_ORDER.forEach(time=>{
+    const list=meds.filter(m=>m.times.includes(time));
+    if(!list.length) return;
+    const m=TIME_META[time];
+    let rows='';
+    list.forEach(med=>{
+      const key=`${med.id}_${time}`;
+      const ok=!!todayTaken[key];
+      total++; if(ok) done++;
+      rows+=`<div class="med-row ${ok?'taken':''}" id="mr-${key}">
+        <div><div class="med-row-name">💊 ${esc(med.name)}</div>
+        ${med.note?`<div class="med-row-note">${esc(med.note)}</div>`:''}</div>
+        ${ok
+          ?`<button class="btn btn-gray btn-sm" disabled>✅ 服薬済</button>`
+          :`<button class="btn btn-green" onclick="takeMed('${key}')">飲んだ ✔</button>`
+        }
+      </div>`;
+    });
+    html+=`<div class="time-block">
+      <div class="time-head ${m.cls}">${m.icon} ${m.label}</div>${rows}</div>`;
+  });
+
+  if(!html) html=`<div class="empty"><div class="big">💊</div><p>薬が登録されていません<br><small style="font-size:15px">下のフォームから追加してください</small></p></div>`;
+  $('schedule').innerHTML=html;
+  $('prog-text').textContent=`${done} / ${total} 服薬済み`;
+  $('prog-fill').style.width=total?`${Math.round(done/total*100)}%`:'0%';
+}
+
+function renderMedList(){
+  const meds=getMeds();
+  const el=$('med-list');
+  if(!meds.length){ el.innerHTML=`<div class="empty"><div class="big">📋</div><p>まだ登録されていません</p></div>`; return; }
+  el.innerHTML=meds.map(m=>{
+    const tl=m.times.map(t=>TIME_META[t].icon+TIME_META[t].label).join('・');
+    return `<div class="med-list-row">
+      <div class="med-list-info">
+        <div class="name">💊 ${esc(m.name)}</div>
+        <div class="detail">${tl}${m.note?' ／ '+esc(m.note):''}</div>
+      </div>
+      <button class="btn btn-red btn-sm" onclick="deleteMed('${m.id}')">削除</button>
+    </div>`;
+  }).join('');
+}
+
+/* ===========================
+   通院データ
+=========================== */
+function getHosp(){ return load('hospitals',[]); }
+
+function addHospital(){
+  const name=$('hosp-name').value.trim();
+  const date=$('hosp-date').value;
+  const memo=$('hosp-memo').value.trim();
+  if(!name){ toast('病院名を入力してください'); return; }
+  if(!date){ toast('通院日を選んでください'); return; }
+  if(date<today()){ toast('今日以降の日付を選んでください'); return; }
+  const list=getHosp();
+  list.push({id:Date.now()+'',name,date,memo});
+  list.sort((a,b)=>a.date.localeCompare(b.date));
+  save('hospitals',list);
+  $('hosp-name').value=''; $('hosp-date').value=''; $('hosp-memo').value='';
+  renderHosp(); toast('通院日を登録しました 🏥');
+}
+
+function deleteHospital(id){
+  if(!confirm('この通院予定を削除しますか？')) return;
+  save('hospitals', getHosp().filter(h=>h.id!==id));
+  renderHosp();
+}
+
+function renderHosp(){
+  const list=getHosp(), td=today();
+  // アラート（前日）
+  const alertEl=$('hosp-alert');
+  alertEl.innerHTML='';
+  list.forEach(h=>{
+    const d=daysUntil(h.date);
+    if(d===1) alertEl.innerHTML+=`<div class="banner banner-warn"><span class="banner-icon">🚨</span><div><strong>明日は通院日です！</strong><br>${esc(h.name)}（${fmtDate(h.date)}）</div></div>`;
+    if(d===0) alertEl.innerHTML+=`<div class="banner banner-ok"><span class="banner-icon">🏥</span><div><strong>今日は通院日です！</strong><br>${esc(h.name)}</div></div>`;
+  });
+
+  // 次の通院
+  const upcoming=list.filter(h=>h.date>=td);
+  const dispEl=$('hosp-display');
+  if(!upcoming.length){ dispEl.innerHTML=`<div class="empty" style="padding:12px 0"><p>通院予定がありません</p></div>`; }
+  else {
+    const nx=upcoming[0], d=daysUntil(nx.date);
+    let badgeCls='badge-blue', badgeTxt=`あと ${d} 日`;
+    if(d===0){ badgeCls='badge-green'; badgeTxt='今日！'; }
+    else if(d===1){ badgeCls='badge-red'; badgeTxt='明日！'; }
+    else if(d<=7){ badgeCls='badge-yellow'; badgeTxt=`あと ${d} 日`; }
+    dispEl.innerHTML=`<div class="hosp-info">
+      <div class="hosp-row"><span class="hosp-lbl">病院</span><span class="hosp-val">🏥 ${esc(nx.name)}</span></div>
+      <div class="hosp-row"><span class="hosp-lbl">日付</span><span class="hosp-val">${fmtDate(nx.date)}</span></div>
+      ${nx.memo?`<div class="hosp-row"><span class="hosp-lbl">メモ</span><span>${esc(nx.memo)}</span></div>`:''}
+      <div><span class="badge ${badgeCls}">${badgeTxt}</span></div>
+    </div>`;
+  }
+
+  // 一覧
+  const listEl=$('hosp-list');
+  if(!list.length){ listEl.innerHTML=`<div class="empty"><div class="big">📅</div><p>通院予定がありません</p></div>`; return; }
+  listEl.innerHTML=list.map(h=>{
+    const d=daysUntil(h.date), past=d<0;
+    let bc=past?'badge-blue':d===0?'badge-green':d===1?'badge-red':d<=7?'badge-yellow':'badge-blue';
+    let bt=past?`${Math.abs(d)}日前`:d===0?'今日':d===1?'明日':`あと${d}日`;
+    return `<div class="card" style="${past?'opacity:.6':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <div style="font-size:20px;font-weight:bold;">${past?'✅':'🏥'} ${esc(h.name)}</div>
+          <div style="color:var(--gray);margin-top:4px;">${fmtDate(h.date)}</div>
+          ${h.memo?`<div style="color:var(--gray);font-size:15px;margin-top:3px;">${esc(h.memo)}</div>`:''}
+          <div style="margin-top:8px;"><span class="badge ${bc}">${bt}</span></div>
+        </div>
+        <button class="btn btn-red btn-sm" onclick="deleteHospital('${h.id}')">削除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMed(){
+  renderSchedule();
+  renderMedList();
+  renderHosp();
+}
+
+/* ===========================
+   持ち物チェック
+=========================== */
+const DEFAULT_TPLS=[
+  {id:'hosp',  name:'🏥 病院',  items:['診察券','保険証','お薬手帳','財布','ハンカチ','マスク']},
+  {id:'shop',  name:'🛒 買い物', items:['エコバッグ','財布','買い物リスト','スマホ']},
+  {id:'walk',  name:'🚶 散歩',  items:['帽子','タオル','お茶・水','スマホ','雨傘']},
+  {id:'trip',  name:'✈️ 旅行',  items:['身分証','財布','スマホ・充電器','着替え','常備薬','保険証']},
+];
+
+let activeTpl='hosp';
+
+function getTemplates(){
+  const stored=load('tpls',null);
+  if(!stored){
+    save('tpls', DEFAULT_TPLS);
+    return DEFAULT_TPLS.map(t=>({...t, items:t.items.map(n=>({id:Date.now()+Math.random()+'',name:n,checked:false}))}));
+  }
+  // 古い形式（items が文字列配列）の場合に変換
+  return stored.map(t=>({
+    ...t,
+    items:(t.items||[]).map(item=>
+      typeof item==='string'?{id:Date.now()+Math.random()+'',name:item,checked:false}:item
+    )
+  }));
+}
+function saveTemplates(tpls){ save('tpls',tpls); }
+
+function addTemplate(){
+  const name=$('new-tpl-name').value.trim();
+  if(!name){ toast('リスト名を入力してください'); return; }
+  const tpls=getTemplates();
+  const id='u'+Date.now();
+  tpls.push({id,name,items:[]});
+  saveTemplates(tpls);
+  activeTpl=id;
+  $('new-tpl-name').value='';
+  renderCheck(); toast('リストを作りました ✅');
+}
+
+function deleteCurrentTemplate(){
+  const tpls=getTemplates();
+  const cur=tpls.find(t=>t.id===activeTpl);
+  if(!cur) return;
+  if(!confirm(`「${cur.name}」を削除しますか？`)) return;
+  const next=tpls.filter(t=>t.id!==activeTpl);
+  saveTemplates(next);
+  activeTpl=next.length?next[0].id:'';
+  renderCheck(); toast('リストを削除しました');
+}
+
+function addCheckItem(){
+  const val=$('new-item-input').value.trim();
+  if(!val){ toast('アイテム名を入力してください'); return; }
+  const tpls=getTemplates();
+  const cur=tpls.find(t=>t.id===activeTpl);
+  if(!cur) return;
+  cur.items.push({id:Date.now()+'',name:val,checked:false});
+  saveTemplates(tpls);
+  $('new-item-input').value='';
+  renderCheck(); toast('追加しました ✅');
+}
+
+function toggleItem(tplId, itemId){
+  const tpls=getTemplates();
+  const tpl=tpls.find(t=>t.id===tplId);
+  if(!tpl) return;
+  const item=tpl.items.find(i=>i.id===itemId);
+  if(item) item.checked=!item.checked;
+  saveTemplates(tpls);
+  renderCheck();
+}
+
+function deleteItem(tplId, itemId){
+  const tpls=getTemplates();
+  const tpl=tpls.find(t=>t.id===tplId);
+  if(!tpl) return;
+  tpl.items=tpl.items.filter(i=>i.id!==itemId);
+  saveTemplates(tpls);
+  renderCheck();
+}
+
+function resetChecks(){
+  const tpls=getTemplates();
+  const tpl=tpls.find(t=>t.id===activeTpl);
+  if(!tpl) return;
+  tpl.items.forEach(i=>i.checked=false);
+  saveTemplates(tpls);
+  renderCheck(); toast('チェックを全部外しました');
+}
+
+function renderCheck(){
+  const tpls=getTemplates();
+  if(!tpls.length){ activeTpl=''; }
+  if(!activeTpl && tpls.length) activeTpl=tpls[0].id;
+
+  // タブ
+  $('tpl-tabs').innerHTML=tpls.map(t=>`
+    <button class="tpl-btn ${t.id===activeTpl?'active':''}" onclick="selectTpl('${t.id}')">
+      ${esc(t.name)}
+    </button>`).join('');
+
+  const cur=tpls.find(t=>t.id===activeTpl);
+  if(!cur){
+    $('check-title').textContent='📋 持ち物リスト';
+    $('check-items').innerHTML='<div class="empty"><p>テンプレートを作成してください</p></div>';
+    $('check-ok-banner').innerHTML='';
+    return;
+  }
+
+  $('check-title').textContent=`${cur.name} の持ち物`;
+
+  const total=cur.items.length, done=cur.items.filter(i=>i.checked).length;
+  const allOk=total>0&&done===total;
+  $('check-ok-banner').innerHTML=allOk
+    ?`<div class="banner banner-ok"><span class="banner-icon">🎉</span><div><strong>出発 OK！</strong><br>持ち物が全部揃っています</div></div>`
+    :'';
+
+  if(!cur.items.length){
+    $('check-items').innerHTML=`<div class="empty"><p>アイテムを追加してください</p></div>`;
+    return;
+  }
+
+  $('check-items').innerHTML=cur.items.map(item=>`
+    <div class="check-item ${item.checked?'checked':''}" onclick="toggleItem('${cur.id}','${item.id}')">
+      <div class="check-item-box">${item.checked?'✓':''}</div>
+      <span class="check-item-text">${esc(item.name)}</span>
+      <button class="check-item-del" onclick="event.stopPropagation();deleteItem('${cur.id}','${item.id}')" title="削除">✕</button>
+    </div>`).join('');
+}
+
+function selectTpl(id){ activeTpl=id; renderCheck(); }
+
+/* ===========================
+   手順メモ
+=========================== */
+let stepIdx=0, viewingStep=null;
+let fontSize='medium';
+
+function getSteps(){ return load('steps',[]); }
+
+function addStep(){
+  const title=$('step-title-input').value.trim();
+  const body=$('step-body-input').value.trim();
+  if(!title){ toast('タイトルを入力してください'); return; }
+  if(!body){ toast('内容を入力してください'); return; }
+  const steps=getSteps();
+  steps.push({id:Date.now()+'',title,body});
+  save('steps',steps);
+  $('step-title-input').value=''; $('step-body-input').value='';
+  renderStep(); toast('手順を登録しました 📖');
+}
+
+function deleteStep(id){
+  if(!confirm('この手順を削除しますか？')) return;
+  const steps=getSteps().filter(s=>s.id!==id);
+  save('steps',steps);
+  if(viewingStep===id){ viewingStep=null; stepIdx=0; }
+  renderStep();
+}
+
+function selectStep(id){
+  viewingStep=id; stepIdx=0; renderStep();
+}
+
+function stepMove(dir){
+  const step=getSteps().find(s=>s.id===viewingStep);
+  if(!step) return;
+  const lines=step.body.split('\n').filter(l=>l.trim());
+  stepIdx=Math.max(0,Math.min(lines.length-1,stepIdx+dir));
+  renderStepViewer();
+}
+
+function setFs(size){
+  fontSize=size;
+  document.querySelectorAll('.fs-switch .btn').forEach(b=>{
+    b.className=b.className.replace(/btn-blue|btn-gray/g,'').trim();
+  });
+  const map={small:0,medium:1,large:2};
+  document.querySelectorAll('.fs-switch .btn')[map[size]].classList.add('btn-blue');
+  renderStepViewer();
+}
+
+function speakStep(){
+  const step=getSteps().find(s=>s.id===viewingStep);
+  if(!step) return;
+  const lines=step.body.split('\n').filter(l=>l.trim());
+  const text=lines[stepIdx]||step.body;
+  if(!('speechSynthesis' in window)){ toast('音声読み上げ非対応のブラウザです'); return; }
+  window.speechSynthesis.cancel();
+  const ut=new SpeechSynthesisUtterance(text);
+  ut.lang='ja-JP'; ut.rate=0.85; ut.pitch=1.0;
+  window.speechSynthesis.speak(ut);
+}
+
+function renderStepViewer(){
+  const viewer=$('step-viewer');
+  const navEl=$('step-nav');
+  viewer.className='step-viewer fs-'+fontSize;
+
+  const step=getSteps().find(s=>s.id===viewingStep);
+  if(!step){
+    viewer.innerHTML=`<div class="empty"><div class="big">📖</div><p>手順メモが<br>登録されていません</p></div>`;
+    navEl.style.display='none'; return;
+  }
+
+  const lines=step.body.split('\n').filter(l=>l.trim());
+  const total=lines.length;
+  const cur=lines[stepIdx]||step.body;
+
+  viewer.innerHTML=`
+    <div class="step-counter">${total>1?`ステップ ${stepIdx+1} / ${total}`:'全内容'}</div>
+    <div class="step-title">${esc(step.title)}</div>
+    <div class="step-body">${esc(cur)}</div>`;
+
+  navEl.style.display='flex';
+  navEl.querySelector('button:first-child').disabled=stepIdx===0;
+  navEl.querySelector('button:last-child').disabled=stepIdx>=total-1;
+}
+
+function renderStepList(){
+  const steps=getSteps();
+  const el=$('step-list');
+  if(!steps.length){ el.innerHTML=`<div class="empty"><div class="big">📖</div><p>まだ登録されていません</p></div>`; return; }
+  el.innerHTML=steps.map(s=>`
+    <div class="step-list-item ${s.id===viewingStep?'selected':''}" onclick="selectStep('${s.id}')">
+      <span class="step-list-name">📖 ${esc(s.title)}</span>
+      <button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteStep('${s.id}')">削除</button>
+    </div>`).join('');
+}
+
+function renderStep(){
+  renderStepViewer();
+  renderStepList();
+}
+
+/* ===========================
+   全体レンダリング
+=========================== */
+function renderAll(){
+  renderHeader();
+  renderMed();
+  renderCheck();
+  renderStep();
+}
+
+/* ===========================
+   初期化
+=========================== */
+$('hosp-date').min=today();
+$('hosp-date').value=today();
+
+// デフォルトテンプレート初回セット
+(function initTpls(){
+  if(!localStorage.getItem('tpls')){
+    const tpls=DEFAULT_TPLS.map(t=>({
+      ...t,
+      items:t.items.map(n=>({id:Date.now()+Math.random()+'',name:n,checked:false}))
+    }));
+    saveTemplates(tpls);
+  }
+})();
+
+renderAll();
+</script>
+</body>
+</html>
